@@ -89,6 +89,19 @@ py -3.12 -m pip install -r requirements.txt
 py -3.12 src/airport_canvas/gui.py
 ```
 
+### Agent / CLI 操作 ACP
+
+统一源码 CLI 可无窗口读取和编辑整场 ACP、输出结构化审阅报告并导出图面。提供 `schema`、`new`、`inspect`、`apply`、`audit`、`export`、`route` 七个命令，stdout 使用 JSON；批量修改支持事务回滚、别名引用和 dry-run。
+
+```powershell
+python airport_canvas_cli.py inspect src/airport_canvas/ZSQD.ACP
+python airport_canvas_cli.py apply input.ACP --operations edits.json -o output.ACP
+python airport_canvas_cli.py audit output.ACP --fail-on FAIL
+python airport_canvas_cli.py export output.ACP -o chart.svg --mode F8
+```
+
+请使用已安装 `requirements.txt` 的 Python；本地 `.venv` 可使用 `.venv/Scripts/python.exe`。完整协议、环境配置和可直接运行的示例见 [CLI 文档](docs/CLI.md)。
+
 构建绿色版和安装版。把 `ISCC.exe` 路径换成你的实际安装位置。
 
 ```powershell

@@ -12,7 +12,7 @@ def extent_with_boards(scene,items):
             max(e[2] for e in extents),max(e[3] for e in extents))
 
 
-def export(scene,path,kind='png',width=2400,dpi=150,transparent=False,box=None,labels=False,facilities=True,protection=False,scale_bar=False,progress=None,board_enlarged=False,mode="MAP",bundle=False,project_name="机场项目",*,base_items=None):
+def export(scene,path,kind='png',width=2400,dpi=150,transparent=False,box=None,labels=False,facilities=True,protection=False,scale_bar=False,progress=None,board_enlarged=False,mode="MAP",bundle=False,project_name="机场项目",*,base_items=None,pixel_limit=None):
     import scene_render as sr
     from export_modes21 import MODES,mode_items
     if bundle:
@@ -24,7 +24,7 @@ def export(scene,path,kind='png',width=2400,dpi=150,transparent=False,box=None,l
                 file = Path(directory)/('output.'+kind)
                 callback = (lambda n,label,i=index:progress((i+n/100)*100/len(MODES),label)) if progress else None
                 size = export(scene,file,kind,width,dpi,transparent,box,labels,facilities,
-                              protection,scale_bar,callback,board_enlarged,key,base_items=base_items)
+                              protection,scale_bar,callback,board_enlarged,key,base_items=base_items,pixel_limit=pixel_limit)
                 archive.write(file,export_filename(project_name,key,size,kind))
         return size
     if mode=='F8':
@@ -50,6 +50,8 @@ def export(scene,path,kind='png',width=2400,dpi=150,transparent=False,box=None,l
         box=box or mode_extent(scene,items);size=dimensions(box,width)
         background = '#101922' if mode=='F7' else sr.COLORS['background']
     if not 36<=dpi<=1200:raise ValueError('DPI应为36～1200')
+    if pixel_limit is not None and kind!='svg' and size[0]*size[1]>pixel_limit:
+        raise ValueError(f'Raster {size[0]}x{size[1]} exceeds {pixel_limit:,} pixel budget; reduce width or extent')
     if progress:progress(5,'计算机场几何')
     scale=size[0]/(box[2]-box[0]);origin=[-box[0]*scale,box[3]*scale]
     for item in items:

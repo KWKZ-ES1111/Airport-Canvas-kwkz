@@ -1,0 +1,32 @@
+[
+  {
+    "op": "create_asset",
+    "as": "runway",
+    "kind": "RUNWAY",
+    "name": "09 / 27",
+    "points": [[0, 0], [2400, 0]],
+    "props": {"width": 45, "shoulder": 7.5, "code_number": 4}
+  },
+  {
+    "op": "create_asset",
+    "as": "taxiway",
+    "kind": "TAXIWAY",
+    "name": "A 平行滑行道",
+    "points": [[0, 230], [2400, 230]],
+    "props": {"width": 23, "shoulder": 7.5, "code_number": 4}
+  },
+  {
+    "op": "connect",
+    "as": "exit",
+    "name": "A1 跑道出口",
+    "role": "EXIT",
+    "from": {"asset": {"$ref": "runway"}, "station": 500, "direction": 1},
+    "to": {"asset": {"$ref": "taxiway"}, "station": 800, "direction": 1},
+    "props": {"width": 23, "geometry": "STRAIGHT"}
+  },
+  {"op": "create_group", "as": "group", "name": "Agent 机场布局"},
+  {"op": "reparent", "id": {"$ref": "runway"}, "parent": {"$ref": "group"}},
+  {"op": "reparent", "id": {"$ref": "taxiway"}, "parent": {"$ref": "group"}},
+  {"op": "update_meta", "props": {"name": "Agent 示例机场", "magnetic_declination": 0}},
+  {"op": "set_scenario", "props": {"night": false}}
+]
