@@ -6,3 +6,4 @@ release/
 *.log
 *.aci
 .pytest_cache/
+local-data/

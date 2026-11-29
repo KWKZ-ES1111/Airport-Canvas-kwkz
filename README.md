@@ -102,6 +102,17 @@ python airport_canvas_cli.py export output.ACP -o chart.svg --mode F8
 
 请使用已安装 `requirements.txt` 的 Python；本地 `.venv` 可使用 `.venv/Scripts/python.exe`。完整协议、环境配置和可直接运行的示例见 [CLI 文档](docs/CLI.md)。
 
+### MCP 接入
+
+本地 stdio MCP server 提供 9 个工具，支持 ACP 查询、事务编辑、审阅、导出，以及 APN 路网生成和寻路。安装可选依赖后可生成客户端连接配置：
+
+```powershell
+uv pip install --python .venv/Scripts/python.exe -r requirements-mcp.txt
+.venv/Scripts/python.exe airport_canvas_mcp.py --print-config
+```
+
+连接方式、工具参数和文件路径规则见 [MCP 文档](docs/MCP.md)。
+
 构建绿色版和安装版。把 `ISCC.exe` 路径换成你的实际安装位置。
 
 ```powershell

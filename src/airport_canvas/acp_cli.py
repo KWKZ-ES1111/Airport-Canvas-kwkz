@@ -258,6 +258,25 @@ def summary(scene):
             'asset_kinds': dict(sorted(Counter(a['kind'] for a in scene.assets.values()).items()))}
 
 
+def apply_project(project, operations, output=None, in_place=False, force=False, dry_run=False):
+    """Shared CLI/MCP editing entry; operations never pass through protocol stdin."""
+    from airport_scene import AirportScene
+    source = Path(project).resolve()
+    scene = AirportScene.load(source)
+    if output and in_place:
+        raise CliError('Choose output or in_place, not both')
+    if not dry_run and not (output or in_place):
+        raise CliError('apply requires --output, --in-place or --dry-run')
+    target = check_destination(output or source, source=source, in_place=in_place,
+                               force=force or in_place) if (output or in_place) else None
+    result = apply_operations(scene, operations)
+    if not dry_run:
+        with atomic_target(target) as temporary:
+            scene.save(temporary)
+    return {**result, 'dry_run': dry_run,
+            'output': str(target) if target and not dry_run else None, 'summary': summary(scene)}
+
+
 def same_path(left, right):
     left, right = Path(left), Path(right)
     return left.resolve() == right.resolve() or (
@@ -372,6 +391,9 @@ def execute(args):
         with atomic_target(target) as temporary:
             scene.save(temporary)
         return {'output': str(target), **summary(scene)}, 0
+    if command == 'apply':
+        return apply_project(args.project, read_json(args.operations), output=args.output,
+                             in_place=args.in_place, force=args.force, dry_run=args.dry_run), 0
     source = Path(args.project).resolve()
     scene = AirportScene.load(source)
     if command == 'inspect':
@@ -397,19 +419,6 @@ def execute(args):
             from pavement_geometry import crossings
             result['junctions'] = crossings(scene)
         return {'project': str(source), **result}, 0
-    if command == 'apply':
-        if not args.dry_run and not (args.output or args.in_place):
-            raise CliError('apply requires --output, --in-place or --dry-run')
-        target = check_destination(args.output or source, source=source,
-                                   in_place=args.in_place, force=args.force or args.in_place
-                                   ) if (args.output or args.in_place) else None
-        result = apply_operations(scene, read_json(args.operations))
-        if not args.dry_run:
-            with atomic_target(target) as temporary:
-                scene.save(temporary)
-        return {**result, 'dry_run': args.dry_run,
-                'output': str(target) if target and not args.dry_run else None,
-                'summary': summary(scene)}, 0
     if command == 'audit':
         from scene_rules import validate_scene
         target = check_destination(args.output, source=source, force=args.force) if args.output else None

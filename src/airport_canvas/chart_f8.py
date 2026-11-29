@@ -74,6 +74,16 @@ def settings(scene):
     return scene.data['meta'].get('chart_f8', {})
 
 
+def taxi_label_fraction(config,asset_id,part):
+    """Read an ACP's label anchor without changing its logical route intervals."""
+    fallback=(part['lo']+part['hi'])/2
+    stations=config.get('taxi_label_stations',{})
+    stations=stations.get(asset_id,{}) if isinstance(stations,dict) else {}
+    value=stations.get(part['id'],fallback) if isinstance(stations,dict) else fallback
+    if type(value) not in (int,float) or not math.isfinite(value):return fallback
+    return max(part['lo'],min(part['hi'],value))
+
+
 def line(oid, points, color, width=.3, dash=None):
     return dict(oid=oid, type='line', points=list(points), stroke=color, width=width, dash=dash)
 
@@ -587,7 +597,7 @@ def chart_items(scene, regular=None, *, generated=None, stand_designs=None):
             length=g.length(points)
             if length>0:
                 for part in pieces(asset):
-                    station=(part['lo']+part['hi'])*length/2
+                    station=taxi_label_fraction(config,aid,part)*length
                     point=g.at(points,station)[0]
                     add(kind,label(aid,point,part['name'],10,dy=-7))
         elif kind in ('STAND','TERMINAL'):

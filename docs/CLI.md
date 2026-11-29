@@ -112,6 +112,16 @@ F8 使用 ACP 保存的航图配置和排版，F7 的 GIF 支持动态灯光。P
 
 CLI 操作磁盘文件，不会同步刷新已经打开的桌面窗口。保存后需要在 GUI 重新打开工程。
 
+### F8 滑行道标签位置
+
+本 fork 支持将滑行道名称沿中线移动，而不改变道面或逻辑分段。通过 `update_meta` 保存完整的 `chart_f8` 配置，其中 `taxi_label_stations` 使用资产 ID、逻辑段 ID 和全路线长度比例（0～1）：
+
+```json
+{"taxi_label_stations": {"A-example": {"A-example": 0.25}}}
+```
+
+未分段路线的逻辑段 ID 就是资产 ID。已分段路线使用 `logical_segments18` 中的段 ID，比例限制在该段的 `lo`～`hi` 内；未指定时沿用段中点。此配置同时作用于本 fork 的 F8 GUI 和导出器；没有这项功能的旧版软件会忽略它。
+
 ## 验证
 
 ```powershell
